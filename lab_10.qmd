@@ -68,14 +68,29 @@ Task 2 uses a larger file to show what changes.
 
 Before working with the data in chunks, let's check how big it actually is (see "Is my data actually big?" in the [Week 10 notes](https://soton-fds.github.io/week10.html)).
 
-- [ ] How large is the data file on disk, in MB? (*Hint:* `file.size()` gives the size in bytes.)
-- [ ] Read the file into a `tibble` with `read_csv()`. How much memory does it use? How does this compare with the size of the file?
-- [ ] Now read only the `group` and `value` columns. How does the memory used change?
-- [ ] Read only the first 1000 rows. When might this be useful, and what is the risk?
-- [ ] Do you need the tools in the rest of this lab for this data?
+- [x] How large is the data file on disk, in MB? (*Hint:* `file.size()` gives the size in bytes.)
+- [x] Read the file into a `tibble` with `read_csv()`. How much memory does it use? How does this compare with the size of the file?
+- [x] Now read only the `group` and `value` columns. How does the memory used change?
+- [x] Read only the first 1000 rows. When might this be useful, and what is the risk?
+- [x] Do you need the tools in the rest of this lab for this data?
 
 ::: {.solution}
+```{r}
+#| message: FALSE
+library(tidyverse)
+file.size("data/large_data_100000.csv")
 
+large_data <- read_csv("data/large_data_100000.csv")
+format(object.size(large_data), units = "KB")
+
+less_large_data <- read_csv("data/large_data_100000.csv",
+                            col_select = c(group, value))
+format(object.size(less_large_data), units = "KB")
+
+even_less_large_data <- read_csv("data/large_data_100000.csv", n_max = 1000)
+format(object.size(even_less_large_data), units = "KB")
+```
+the memory used lowers by around a half. this makes sense as half of the columns have gone. The first 1000 rows might be useful when testing analysis quickly before on whole data set however the first set of rows may not be representative of the whole data set. As the csv file is still small enough for the computer to read in seconds there is no need to use the tools in the rest of the lab.
 :::
 
 The following code applies the map / reduce paradigm to sum a column in a "large" data file using `readr::read_csv_chunked`.
