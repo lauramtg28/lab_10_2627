@@ -125,14 +125,104 @@ print(final_result)
 
 Modify the code above to answer the following questions:
 
-- [ ] Vary the `chunk_size` between 10, 100, 1000, 10000, 100000. Check the timings for each `chunk_size`. What do you notice?
-- [ ] What is the sum of `value` for group A?
-- [ ] What are the sums of `value` for each group? (*Hint:* try to write the `map` first, and check what it returns. Then think about the best way to perform the Reduce. You can do it with the `reduce` function, but you don't *need* to!)
-- [ ] What is the mean of `value` for each group? (*Hint:* is the mean of the chunk means the same as the overall mean?)
+- [x] Vary the `chunk_size` between 10, 100, 1000, 10000, 100000. Check the timings for each `chunk_size`. What do you notice?
+- [x] What is the sum of `value` for group A?
+- [x] What are the sums of `value` for each group? (*Hint:* try to write the `map` first, and check what it returns. Then think about the best way to perform the Reduce. You can do it with the `reduce` function, but you don't *need* to!)
+- [x] What is the mean of `value` for each group? (*Hint:* is the mean of the chunk means the same as the overall mean?)
 - [ ] Could you use this approach to compute the quantiles of `value`? Explain why, or why not?
 
 ::: {.solution}
+```{r}
+# Load required libraries
+#library(tidyverse)
 
+# Define a callback function to process each chunk
+process_chunk <- function(chunk, pos) {
+  chunk |>
+    summarize(chunk_sum = sum(value, na.rm = TRUE)) |>
+    pull()
+}
+
+# Process data in chunks, with timing
+start.time <- Sys.time()
+# This performs the "map" step.
+chunk_results <- read_csv_chunked(
+  file_path,
+  callback = DataFrameCallback$new(process_chunk),
+  chunk_size = 100
+)
+end.time <- Sys.time()
+print(paste0("It took ", end.time - start.time, " seconds"))
+
+final_result <- chunk_results |>
+  reduce(`+`)
+
+print(final_result)
+```
+"It took 5.775 seconds" to complete the summation with chunk size of 10. 0.695 seconds for chunk size 100. 0.117 seconds for chunk size 1000. 0.0691 for chunk size 10000. 0.21898 seconds for chunk size 100000. So best size for speed is chunks of 10000. 
+
+the sum of all the values in the column value is 10,391,834. Now just for group A:
+```{r}
+process_chunk_a <- function(chunk, pos) {
+  chunk |> 
+    filter(group == "A") |>
+    summarize(chunk_sum = sum(value, na.rm = TRUE)) |>
+    pull()
+}
+
+chunk_results_a <- read_csv_chunked(
+  file_path,
+  callback = DataFrameCallback$new(process_chunk_a),
+  chunk_size = 100
+)
+
+final_result_a <- chunk_results_a |>
+  reduce(`+`)
+print(final_result_a)
+```
+Just for group A the result is 4,064,210. 
+
+For all of the groups just changing the original function to group by group throws up an error when trying to perform the reduce function. 
+```{r}
+process_chunk_all <- function(chunk, pos) {
+  chunk |> 
+    group_by(group) |>
+    summarize(chunk_sum = sum(value, na.rm = TRUE), .groups = "drop") 
+}
+
+chunk_results_all <- read_csv_chunked(
+  file_path,
+  callback = DataFrameCallback$new(process_chunk_all),
+  chunk_size = 100
+)
+#chunk_results_all
+
+final_result_all <- chunk_results_all |> group_by(group) |> summarise(group_sum = sum(chunk_sum))
+print(final_result_all)
+```
+
+mean of value for each group: 
+```{r}
+# map function we apply to each chunk
+process_chunk_all <- function(chunk, pos) {
+  chunk |> 
+    group_by(group) |>
+    summarize(chunk_sum = sum(value, na.rm = TRUE), row_count = n(), .groups = "drop") 
+}
+#chunk function this is where the mapping takes place
+chunk_results_all <- read_csv_chunked(
+  file_path,
+  callback = DataFrameCallback$new(process_chunk_all),
+  chunk_size = 100
+)
+#chunk_results_all
+
+final_result_all <- chunk_results_all |> group_by(group) |> summarise(group_sum = sum(chunk_sum), group_row_count = sum(row_count))
+#print(final_result_all)
+
+mean_value_all <- final_result_all |> mutate(mean_value = group_sum/group_row_count) 
+print(mean_value_all)
+```
 :::
 
 ### Task 2: Scaling Up
