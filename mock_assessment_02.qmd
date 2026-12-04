@@ -1,0 +1,179 @@
+---
+title: "MATH2051/6195: Mock Assessment 2"
+format:
+    html:
+        css: styles.css
+---
+
+## Assessment Instructions
+
+This is the MATH2051/6195 Mock Assessment 2.
+The mock assessment **is not included in** your final grade, and is worth a total of **40 marks**.
+You have 1 hour and 30 minutes to complete the assessment, unless you have been told otherwise (e.g. if you have AERs).
+
+This is an **open book** assessment, meaning you may refer to the lecture notes (accessible through ExamStart) and any notes you bring into the assessment.
+You may also use `R`'s built-in help: for example, typing `?read_csv` in the console shows the documentation for the `read_csv` function.
+However, during this assessment you may not:
+
+- Communicate with anyone else besides the invigilators, either in-person or otherwise.
+- Use any generative AI tool to help you answer any of the questions.
+- Access the internet to search for solutions.
+
+This should be controlled by ExamStart, but you should not attempt to circumvent the restrictions it imposes in any way.
+
+Everything you need is in this folder: this document, `styles.css`, the Shiny starter file `app.R`, the database `q2_workshops.sqlite` and six repair café CSV files.
+
+Write your Shiny app in `app.R`. Write your tests for Question 1(b) and your answers to Questions 2 and 3 in this document.
+You must not modify, move or rename any other file in this folder.
+You should only modify this document in the locations indicated as:
+
+::: {.solution}
+
+`<YOUR SOLUTION GOES HERE>`
+
+:::
+
+Before you submit, check that your document **renders** without errors.
+
+When you have finished the assessment, it will automatically be submitted when you click "Submit and End Session" in ExamStart.
+Make sure you have **saved** both `mock_assessment_02.qmd` and `app.R` before you click "Submit and End Session", as any unsaved changes will not be submitted.
+
+::: {.callout-warning}
+## Disclaimer
+
+- The mock assessment is designed to be **slightly harder** than the real assessment.
+- The real assessment is designed so that, if you fail to complete one part, you can still answer the rest of the question. This may not be the case for the mock.
+- Scores per question are indicative of difficulty, but have not been carefully calibrated.
+:::
+
+## Reproducibility (Total: 4 marks)
+
+To receive these four marks you should follow all the principles of reproducible research that we have seen in lectures. This means you should:
+
+- Make sure your document renders from start to finish, without modification, on another computer. For example, load data using paths relative to this folder (e.g. `read_csv("q3_brookside.csv")`), and do not use `install.packages()` or `setwd()`.
+- Explain your answers with a short commentary, and take advantage of the reproducibility features of Quarto (for example, inline code) to report results computed in `R`.
+- Write well-formatted, readable code.
+
+## Question 1 (Total: 12 marks)
+
+A swimming pool charges £3 per visit. Customers can instead buy a monthly pass and pay £1.50 per visit on top of the price of the pass. The pool is considering several prices for the pass.
+
+The file `app.R` contains a basic Shiny app. Modify it to help a customer compare the two options. Record your test cases for part (b) in this document.
+
+### Part (a) (4 marks)
+
+Let the user choose the monthly pass price (£6 to £24, in whole pounds) and the number of visits they expect to make (0 to 30, in whole visits). Start at £12 and eight visits. Display the total monthly cost of each option.
+
+::: {.solution}
+
+:::
+
+### Part (b) (3 marks)
+
+Display a sentence telling the customer which option is cheaper and how much they would save. Give an appropriate message when the costs are equal. Below, give settings you used to test each of the three possible outcomes and say what you observed.
+
+::: {.solution}
+
+:::
+
+### Part (c) (5 marks)
+
+A customer might be unsure how often they will swim. Add a single plot showing the cost of both options for every visit count from 0 to 30. Label the two options and mark the customer's chosen visit count. Changing the pass price should update the costs on the plot. Changing the visit count should move the marker.
+
+::: {.solution}
+
+:::
+
+## Question 2 (Total: 12 marks)
+
+A community centre keeps a SQLite database in `q2_workshops.sqlite`. It has two tables.
+
+- `workshops` has one row per workshop. Its columns are `workshop_id`, `title` and `capacity` (the number of places). Different workshops can have the same title.
+- `bookings` has one row per booking. Its columns are `workshop_id` and `member_id`. Each booking reserves one place. A member may book several workshops but may book each workshop only once. Some workshops have received no bookings.
+
+### Part (a) (2 marks)
+
+Which column or combination of columns would you choose as the primary key of `bookings`? Explain how your choice enforces the booking rule while allowing a member to attend several workshops.
+
+::: {.solution}
+
+:::
+
+### Part (b) (3 marks)
+
+A colleague runs the following SQL query. Explain what one row of its result represents. What would appear for a workshop with three bookings? What would appear for a workshop with none?
+
+```sql
+SELECT w.workshop_id, w.title, b.member_id
+FROM workshops AS w
+LEFT JOIN bookings AS b ON w.workshop_id = b.workshop_id;
+```
+
+::: {.solution}
+
+:::
+
+### Part (c) (5 marks)
+
+Using `dbplyr`, produce a list for the reception desk showing the ID, title and number of places left for every workshop that can still accept a booking. Include workshops that have received no bookings. Do the calculation in the database and bring the finished list into R.
+
+::: {.solution}
+
+:::
+
+### Part (d) (2 marks)
+
+The centre wants to publish workshop availability on its website. Which columns would you release? Explain one privacy risk of publishing the result from part (b), even though it contains no names.
+
+::: {.solution}
+
+:::
+
+## Question 3 (Total: 12 marks)
+
+Six repair cafés each supply a CSV file with one row per completed repair. The column `repair_type` records a category such as `bicycle`, `lamp` or `toaster`. A category can occur many times in one file. The following named vector gives the file path for each café.
+
+```{r}
+files <- c(
+    Brookside = "q3_brookside.csv",
+    Hilltop = "q3_hilltop.csv",
+    Market = "q3_market.csv",
+    Orchard = "q3_orchard.csv",
+    Riverside = "q3_riverside.csv",
+    Westgate = "q3_westgate.csv"
+)
+```
+
+### Part (a) (3 marks)
+
+Using `purrr`, build a named list giving the distinct repair types recorded by each café. Use this list for the remaining calculations.
+
+::: {.solution}
+
+:::
+
+### Part (b) (3 marks)
+
+A volunteer claims that every café has repaired a bicycle. Use a `purrr` predicate function to check the claim and report the names of any cafés that have never recorded a bicycle repair.
+
+::: {.solution}
+
+:::
+
+### Part (c) (3 marks)
+
+The organisers want two lists for a leaflet. The first should contain repair types recorded by **at least one** café. The second should contain only types recorded by **every** café. Produce both using `reduce()`. Check your results against one café of your choice.
+
+*Hint:* `union()` and `intersect()` operate on pairs of vectors.
+
+::: {.solution}
+
+:::
+
+### Part (d) (3 marks)
+
+A national archive offers several years of repair records in a single file that is too large for memory. It has 80 columns, but you need only `cafe_id` and `repair_type`. Describe how you would obtain the distinct café–repair-type pairs using a tool from the course. The archive offers both CSV and Parquet versions. Which would you request, and why?
+
+::: {.solution}
+
+:::
