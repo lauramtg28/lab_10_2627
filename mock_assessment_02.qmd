@@ -110,7 +110,7 @@ LEFT JOIN bookings AS b ON w.workshop_id = b.workshop_id;
 ```
 
 ::: {.solution}
-
+One row of the result would represent one of the bookings for one unique workshop with a column each from the workshop id, workshop title and member id. Additionally all columns from the booking database. 
 :::
 
 ### Part (c) (5 marks)
@@ -118,7 +118,24 @@ LEFT JOIN bookings AS b ON w.workshop_id = b.workshop_id;
 Using `dbplyr`, produce a list for the reception desk showing the ID, title and number of places left for every workshop that can still accept a booking. Include workshops that have received no bookings. Do the calculation in the database and bring the finished list into R.
 
 ::: {.solution}
+```{r}
+library(DBI)
+library(dbplyr)
+con <- dbConnect(RSQLite::SQLite(), "q2_workshops.sqlite")
+workshops <- tbl(con, "workshops")
+bookings <- tbl(con, "bookings")
+open_spaces <- bookings |>
+  group_by(workshop_id)|>
+  summarise(n_bookings = n()) |>
+  right_join(workshops, by = "workshop_id") |>
+  mutate (space_left = capacity - n_bookings) |>
+  select(workshop_id, title, space_left) |>
+  filter(space_left != 0) |>
+  collect()
+open_spaces
 
+dbDisconnect(con)
+```
 :::
 
 ### Part (d) (2 marks)
@@ -126,7 +143,7 @@ Using `dbplyr`, produce a list for the reception desk showing the ID, title and 
 The centre wants to publish workshop availability on its website. Which columns would you release? Explain one privacy risk of publishing the result from part (b), even though it contains no names.
 
 ::: {.solution}
-
+I would release the columns only relating to workshop Id, title, and space left. A privacy risk of publishing result from part b would be that each row still contains member id which is still a unique identifier for a person even if the key is separate. 
 :::
 
 ## Question 3 (Total: 12 marks)
@@ -149,7 +166,11 @@ files <- c(
 Using `purrr`, build a named list giving the distinct repair types recorded by each café. Use this list for the remaining calculations.
 
 ::: {.solution}
-
+```{r}
+library(tidyverse)
+cafe_repairs <- map(files, \(v) read_csv(v))
+cafe_repairs
+```
 :::
 
 ### Part (b) (3 marks)
@@ -157,7 +178,17 @@ Using `purrr`, build a named list giving the distinct repair types recorded by e
 A volunteer claims that every café has repaired a bicycle. Use a `purrr` predicate function to check the claim and report the names of any cafés that have never recorded a bicycle repair.
 
 ::: {.solution}
-
+```{r}
+bike_repair <- map(cafe_repairs, \(list) list|> 
+                     filter(repair_type == "bicycle") |>
+                     summarise(n_bike = n())
+                   )
+bike_repair_table <- bike_repair |> 
+  list_rbind(names_to = "cafe_name") |>
+  filter(n_bike ==0) |>
+  select(cafe_name)
+bike_repair_table
+```
 :::
 
 ### Part (c) (3 marks)
