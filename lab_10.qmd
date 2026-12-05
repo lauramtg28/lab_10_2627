@@ -230,11 +230,86 @@ print(mean_value_all)
 The file in Task 1 was small enough to read in a fraction of a second.
 In this task you will generate a larger file, and see which of the conclusions from Task 1 still hold.
 
-- [ ] Change `n` in the set-up code in Task 1 to `3000000L`, and run the set-up again. This writes a new, larger file (it takes a few seconds). Repeat the file size and memory questions from the start of Task 1. Is this file "big"?
-- [ ] Repeat the `chunk_size` experiment from Task 1 on the larger file, using `chunk_size` values of 1000, 10000, 100000, 1000000 and 3000000. Is the pattern the same as before? (*Note:* avoid very small values such as 10, which would take a long time.)
+- [x] Change `n` in the set-up code in Task 1 to `3000000L`, and run the set-up again. This writes a new, larger file (it takes a few seconds). Repeat the file size and memory questions from the start of Task 1. Is this file "big"?
+- [x] Repeat the `chunk_size` experiment from Task 1 on the larger file, using `chunk_size` values of 1000, 10000, 100000, 1000000 and 3000000. Is the pattern the same as before? (*Note:* avoid very small values such as 10, which would take a long time.)
 - [ ] Compare `read_csv()` and `read_csv_chunked()` for computing the sums of `value` for each group. How do they differ in the memory they need, their speed, and the code you have to write? Which would you use for a 50GB file, and why? (The Week 10 notes describe other options too.)
 
 ::: {.solution}
+Set up chunk for larger data set
+```{r}
+#| code-fold: true
+set.seed(2025)
+
+n <- 3000000L  # data rows
+if (!dir.exists("data")) dir.create("data")
+file_path <- paste0("data/large_data_", n, ".csv")  # path to data
+
+generate_data <- function() {
+    group <- sample(c("A","B","C","D"), n, replace = TRUE, prob = c(0.4, 0.3, 0.2, 0.1))
+    dat <- data.frame(
+        id = seq_len(n),
+        timestamp = as.POSIXct("2020-01-01", tz = "UTC") + runif(n, 0, 365*24*3600),
+        group = group,
+        value = rnorm(n, mean = 100, sd = 20) + as.numeric(factor(group, levels = c("A","B","C","D"))) * 2 + rnorm(n, 0, 1)
+    )
+
+    dat$value <- round(dat$value, 2)
+
+    readr::write_csv(dat, file_path)
+    message("Wrote ", nrow(dat), " rows to ", file_path)
+}
+if (!file.exists(file_path)) generate_data()
+
+```
+File and memorys size tasks:
+```{r}
+#|message: FALSE
+#|error: TRUE
+library(tidyverse)
+library(dbplyr)
+file.size("data/large_data_3000000.csv")
+really_big_data <- read_csv("data/large_data_3000000.csv")
+```
+```{r}
+format(object.size(really_big_data), units = "KB")
+```
+```{r}
+#| error: TRUE
+
+only_cols <- read_csv("data/large_data_3000000.csv", col_select = c(group, value))
+object.size(only_cols)
+```
+The data is still not big as it does fit into the memory of my computer. 
+
+```{r}
+#| error: TRUE
+# Define a callback function to process each chunk
+process_chunk <- function(chunk, pos) {
+  chunk |>
+    summarize(chunk_sum = sum(value, na.rm = TRUE)) |>
+    pull()
+}
+
+# Process data in chunks, with timing
+start.time <- Sys.time()
+# This performs the "map" step.
+chunk_results <- read_csv_chunked(
+  file_path,
+  callback = DataFrameCallback$new(process_chunk),
+  chunk_size = 1000000
+)
+end.time <- Sys.time()
+print(paste0("It took ", end.time - start.time, " seconds"))
+
+final_result <- chunk_results |>
+  reduce(`+`)
+
+print(final_result)
+
+```
+12.461217, 5.6391489, 5.0087, 8.746984. The fastest processing of hte chunks happened at 100,000 sized chunks. These are bigger chunks than in task one but followed similar pattern in that the summing over many many small chunk sizes takes longer to a point then the sum over single large chunks takes longer. 
+
+`read_csv` can limit so only that column is used. It takes in all the data at once but the total volume is less. 
 
 :::
 
