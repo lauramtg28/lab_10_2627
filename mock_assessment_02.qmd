@@ -198,7 +198,19 @@ The organisers want two lists for a leaflet. The first should contain repair typ
 *Hint:* `union()` and `intersect()` operate on pairs of vectors.
 
 ::: {.solution}
-
+testing out union and intersection
+```{r}
+(x <- c(sort(sample(1:20, 9)), NA))
+(y <- c(sort(sample(3:23, 7)), NA))
+union(x, y)
+intersect(x, y)
+```
+```{r}
+list_1 <- reduce(cafe_repairs, union)
+list_1
+list_2 <- reduce(cafe_repairs, intersect)
+list_2
+```
 :::
 
 ### Part (d) (3 marks)
@@ -206,5 +218,6 @@ The organisers want two lists for a leaflet. The first should contain repair typ
 A national archive offers several years of repair records in a single file that is too large for memory. It has 80 columns, but you need only `cafe_id` and `repair_type`. Describe how you would obtain the distinct café–repair-type pairs using a tool from the course. The archive offers both CSV and Parquet versions. Which would you request, and why?
 
 ::: {.solution}
+I would request the cvs version because it has the ability to be chunked and processed that way as well as only accessing specific rows and or categories so I am able to reduce the data that I needed.
 
 :::
