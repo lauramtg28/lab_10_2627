@@ -64,7 +64,7 @@ map_reduce_chunked <- function(file, map_op, reduce_op, chunk_size = 1000) {
 ::: {.solution}
 ```{r}
 #| error: TRUE
-map_reduce_chunked(file_path, sd(), paste() )
+map_reduce_chunked(file_path, summarise(standard_dev = sd(value) )|> pull(), paste)
 ```
 :::
 
