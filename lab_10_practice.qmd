@@ -62,7 +62,10 @@ map_reduce_chunked <- function(file, map_op, reduce_op, chunk_size = 1000) {
 - [ ] **Extension:** What is the standard deviation of `value` for each group? Check your answer against `sd()` on the full data.
 
 ::: {.solution}
-
+```{r}
+#| error: TRUE
+map_reduce_chunked(file_path, sd(), paste() )
+```
 :::
 
 ### Task 2: DuckDB with `duckplyr`
